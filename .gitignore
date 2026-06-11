@@ -1,0 +1,80 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.eggs/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ===== 가상환경 =====
+.venv/
+venv/
+env/
+ENV/
+
+# ===== 환경변수 / 비밀키 =====
+.env
+.env.*
+!.env.example
+*.secret
+
+# ===== IDE / 에디터 =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# ===== OS 메타파일 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 로그 =====
+*.log
+logs/
+install.log
+web.log
+
+# ===== 테스트 / 린트 캐시 =====
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ===== 학습 산출물 (모델 가중치 / 생성 이미지) =====
+outputs/**/*.pt
+outputs/**/*.pth
+outputs/**/*.png
+outputs/**/*.jpg
+outputs/**/*.jpeg
+
+# ===== 학습 데이터 (루트 data/ 만, src/data 패키지는 보호) =====
+/data/
+*.csv
+*.tsv
+*.parquet
+
+# ===== 웹 인스턴스 / DB =====
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== 사용자 업로드 영상 =====
+uploads/xray/*
+uploads/gradcam/*
+
+# ===== 빈 폴더 유지용 (.gitkeep 만 추적) =====
+!**/.gitkeep

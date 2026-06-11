@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}대시보드 · Pedia-Xray AI{% endblock %}
+{% block content %}
+
+<div class="flex items-end justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">{{ current_user.name }} {{ current_user.role_kor }}님, 안녕하세요</h1>
+    <p class="text-sm text-slate-500">최근 7일간의 판독 보조 활동 요약입니다.</p>
+  </div>
+  <a href="{{ url_for('studies.new') }}"
+     class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+    + 새 X-ray 업로드
+  </a>
+</div>
+
+<!-- 통계 카드 -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
+  {% set cards = [
+    ('전체 환자', stats.patients_total, 'slate'),
+    ('전체 검사', stats.studies_total, 'slate'),
+    ('최근 7일 검사', stats.studies_7d, 'blue'),
+    ('전문의 검토 대기', stats.pending_review, 'amber'),
+    ('7일내 확정', stats.confirmed_7d, 'emerald')
+  ] %}
+  {% for label, value, color in cards %}
+  <div class="bg-white border border-slate-200 rounded-xl p-4">
+    <div class="text-xs text-slate-500">{{ label }}</div>
+    <div class="text-2xl font-bold mt-1 text-{{ color }}-600">{{ value }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+  <!-- 전문의 검토 대기열 -->
+  <div class="bg-white border border-slate-200 rounded-xl p-5 lg:col-span-2">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold">전문의 검토 대기열</h2>
+      <a href="{{ url_for('studies.index', status='ai_analyzed') }}" class="text-xs text-brand-600 hover:underline">전체 보기 →</a>
+    </div>
+    {% if review_queue %}
+      <table class="w-full text-sm">
+        <thead class="text-xs text-slate-500 border-b">
+          <tr><th class="text-left py-2">환자</th><th class="text-left">최상위 의심</th><th class="text-left">상태</th><th class="text-left">촬영시각</th></tr>
+        </thead>
+        <tbody>
+        {% for s in review_queue %}
+          <tr class="border-b last:border-0 hover:bg-slate-50">
+            <td class="py-2">
+              <a href="{{ url_for('studies.detail', study_id=s.id) }}" class="text-brand-600 hover:underline font-medium">
+                {{ s.patient.name }}
+              </a>
+              <div class="text-xs text-slate-400">{{ s.patient.patient_code }}</div>
+            </td>
+            <td>
+              {% if s.diagnosis %}
+                <span class="font-medium">{{ s.diagnosis.top_finding }}</span>
+                <span class="text-slate-400 text-xs">{{ s.diagnosis.top_prob | pct }}</span>
+              {% else %}-{% endif %}
+            </td>
+            <td><span class="px-2 py-0.5 rounded text-xs bg-{{ s.status_color }}-100 text-{{ s.status_color }}-700">{{ s.status_kor }}</span></td>
+            <td class="text-slate-500 text-xs">{{ s.captured_at | dt }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-sm text-slate-400 py-8 text-center">대기 중인 검사가 없습니다.</p>
+    {% endif %}
+  </div>
+
+  <!-- 질환별 양성 트렌드 -->
+  <div class="bg-white border border-slate-200 rounded-xl p-5">
+    <h2 class="font-semibold mb-3">최근 30일 양성 소견 분포</h2>
+    {% if finding_counts %}
+      {% set max_count = finding_counts[0][1] %}
+      <ul class="space-y-2">
+        {% for name, cnt in finding_counts %}
+        <li>
+          <div class="flex justify-between text-sm">
+            <span>{{ name }}</span><span class="text-slate-500">{{ cnt }}건</span>
+          </div>
+          <div class="h-2 bg-slate-100 rounded">
+            <div class="h-2 bg-brand-500 rounded" style="width: {{ (cnt/max_count*100) | round(0) }}%"></div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-sm text-slate-400 py-8 text-center">데이터 없음</p>
+    {% endif %}
+  </div>
+
+  <!-- 내가 업로드한 검사 -->
+  <div class="bg-white border border-slate-200 rounded-xl p-5 lg:col-span-3">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold">내가 업로드한 최근 검사</h2>
+      <a href="{{ url_for('studies.index') }}" class="text-xs text-brand-600 hover:underline">전체 보기 →</a>
+    </div>
+    {% if my_studies %}
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {% for s in my_studies %}
+          <a href="{{ url_for('studies.detail', study_id=s.id) }}"
+             class="border border-slate-200 rounded-lg p-3 hover:border-brand-400 hover:shadow-sm transition">
+            <div class="aspect-square bg-slate-100 rounded mb-2 overflow-hidden">
+              <img src="{{ url_for('studies.image', filename=s.image_filename) }}" class="w-full h-full object-cover" alt="">
+            </div>
+            <div class="text-sm font-medium truncate">{{ s.patient.name }}</div>
+            <div class="text-xs text-slate-500">{{ s.captured_at | dt('%m-%d %H:%M') }}</div>
+            <div class="mt-1"><span class="px-1.5 py-0.5 rounded text-[10px] bg-{{ s.status_color }}-100 text-{{ s.status_color }}-700">{{ s.status_kor }}</span></div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-slate-400 py-8 text-center">아직 업로드한 검사가 없습니다.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

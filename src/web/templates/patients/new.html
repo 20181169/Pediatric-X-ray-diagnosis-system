@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}환자 등록{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white border border-slate-200 rounded-xl p-6">
+  <h1 class="text-xl font-bold mb-1">환자 등록</h1>
+  <p class="text-sm text-slate-500 mb-6">등록 후 곧바로 X-ray 검사를 업로드할 수 있습니다.</p>
+  <form method="post" class="space-y-4">
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm font-medium mb-1">환자코드 *</label>
+        <input name="patient_code" required value="{{ form.patient_code or '' }}"
+               class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">이름 *</label>
+        <input name="name" required value="{{ form.name or '' }}"
+               class="w-full border border-slate-300 rounded-lg px-3 py-2">
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-3">
+      <div>
+        <label class="block text-sm font-medium mb-1">성별</label>
+        <select name="sex" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+          <option value="">선택</option>
+          <option value="M">남</option>
+          <option value="F">여</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">생년월일</label>
+        <input type="date" name="birth_date" value="{{ form.birth_date or '' }}"
+               class="w-full border border-slate-300 rounded-lg px-3 py-2">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">보호자 연락처</label>
+        <input name="guardian_phone" value="{{ form.guardian_phone or '' }}"
+               class="w-full border border-slate-300 rounded-lg px-3 py-2">
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">메모</label>
+      <textarea name="notes" rows="3" class="w-full border border-slate-300 rounded-lg px-3 py-2">{{ form.notes or '' }}</textarea>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <a href="{{ url_for('patients.index') }}" class="px-4 py-2 text-sm text-slate-600 hover:text-slate-900">취소</a>
+      <button class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-medium">등록</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

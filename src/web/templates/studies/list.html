@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}검사 목록{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between mb-4">
+  <h1 class="text-2xl font-bold">검사 목록</h1>
+  <a href="{{ url_for('studies.new') }}" class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded text-sm">+ 새 업로드</a>
+</div>
+
+<div class="flex gap-2 mb-4 text-sm">
+  {% set filters = [(None,'전체'),('ai_analyzed','AI 분석 완료'),('under_review','검토 중'),('confirmed','확정'),('archived','보관')] %}
+  {% for code, label in filters %}
+    <a href="{{ url_for('studies.index', status=code) if code else url_for('studies.index') }}"
+       class="px-3 py-1 rounded-full border {% if status == code %}bg-brand-600 text-white border-brand-600{% else %}bg-white border-slate-300 text-slate-600 hover:bg-slate-50{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-xs text-slate-500">
+      <tr>
+        <th class="text-left px-4 py-2">#</th>
+        <th class="text-left">환자</th>
+        <th class="text-left">촬영시각</th>
+        <th class="text-left">위치</th>
+        <th class="text-left">최상위 의심</th>
+        <th class="text-left">상태</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for s in studies %}
+      <tr class="border-t hover:bg-slate-50">
+        <td class="px-4 py-2 font-mono text-xs">#{{ s.id }}</td>
+        <td><a href="{{ url_for('patients.detail', patient_id=s.patient.id) }}" class="text-brand-600 hover:underline">{{ s.patient.name }}</a></td>
+        <td class="text-xs text-slate-500">{{ s.captured_at | dt }}</td>
+        <td class="text-xs">{{ s.location or '-' }}</td>
+        <td>
+          {% if s.diagnosis %}
+            {{ s.diagnosis.top_finding }}
+            <span class="text-slate-400 text-xs">{{ s.diagnosis.top_prob | pct }}</span>
+          {% else %}-{% endif %}
+        </td>
+        <td><span class="px-2 py-0.5 rounded text-xs bg-{{ s.status_color }}-100 text-{{ s.status_color }}-700">{{ s.status_kor }}</span></td>
+        <td class="text-right pr-4">
+          <a href="{{ url_for('studies.detail', study_id=s.id) }}" class="text-brand-600 hover:underline text-sm">상세 →</a>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center text-slate-400 py-10">검사가 없습니다.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

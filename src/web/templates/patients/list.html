@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}환자 목록{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between mb-4">
+  <h1 class="text-2xl font-bold">환자 목록</h1>
+  <a href="{{ url_for('patients.new') }}" class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded text-sm">+ 환자 등록</a>
+</div>
+
+<form method="get" class="mb-4">
+  <input name="q" value="{{ q }}" placeholder="이름 또는 환자코드로 검색"
+         class="w-full md:w-96 border border-slate-300 rounded-lg px-3 py-2 text-sm">
+</form>
+
+<div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-xs text-slate-500">
+      <tr>
+        <th class="text-left px-4 py-2">환자코드</th>
+        <th class="text-left">이름</th>
+        <th class="text-left">성별/나이</th>
+        <th class="text-left">검사 수</th>
+        <th class="text-left">등록일</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in patients %}
+      <tr class="border-t hover:bg-slate-50">
+        <td class="px-4 py-2 font-mono text-xs">{{ p.patient_code }}</td>
+        <td class="font-medium">{{ p.name }}</td>
+        <td>{{ p.sex or '-' }} / {{ p.age_years if p.age_years is not none else '-' }}세</td>
+        <td>{{ p.studies | length }}</td>
+        <td class="text-slate-500 text-xs">{{ p.created_at | dt }}</td>
+        <td class="text-right pr-4">
+          <a href="{{ url_for('patients.detail', patient_id=p.id) }}" class="text-brand-600 hover:underline text-sm">상세 →</a>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-slate-400 py-10">등록된 환자가 없습니다.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
